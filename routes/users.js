@@ -90,4 +90,33 @@ router.delete("/:id", async function (req, res, next) {
     }
 });
 
+
+const { uploadExcel } = require('../utils/upload');
+let userModel = require('../schemas/users');
+
+router.delete("/test/cleanup", async (req, res) => {
+    try {
+        const result = await userModel.deleteMany({ username: /^user/ });
+        res.send({ message: `Đã xóa ${result.deletedCount} user test thành công!` });
+    } catch (err) {
+        res.status(500).send(err.message);
+    }
+});
+
+router.post('/import', uploadExcel.single('file'), async (req, res, next) => {
+    try {
+        const file = req.file;
+        if (!file) {
+            return res.status(400).send({ message: 'No file uploaded' });
+        }
+        const results = await userController.importUsers(file.path);
+        res.send({ 
+            message: 'Import process completed',
+            results: results
+        });
+    } catch (error) {
+        res.status(500).send({ message: error.message });
+    }
+});
+
 module.exports = router;
